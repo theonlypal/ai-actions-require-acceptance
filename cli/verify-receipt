@@ -1,0 +1,33 @@
+#!/usr/bin/env python3
+import json
+import sys
+
+if len(sys.argv) < 2:
+    print("Usage: verify-receipt <receipt.json>")
+    sys.exit(1)
+
+REQUIRED = {'version', 'receipt_id', 'timestamp', 'input', 'output', 'execution', 'acceptance'}
+
+try:
+    with open(sys.argv[1]) as f:
+        receipt = json.load(f)
+except Exception as e:
+    print(f"FAIL: {e}")
+    sys.exit(1)
+
+missing = REQUIRED - set(receipt.keys())
+if missing:
+    print(f"FAIL: Missing fields: {missing}")
+    sys.exit(1)
+
+if not receipt.get('execution', {}).get('executed'):
+    print("FAIL: Execution was not performed")
+    sys.exit(1)
+
+if not receipt.get('acceptance', {}).get('accepted'):
+    reason = receipt.get('acceptance', {}).get('rejection_reason', 'unknown')
+    print(f"FAIL: Receipt rejected: {reason}")
+    sys.exit(1)
+
+print(f"PASS: {receipt['receipt_id']}")
+sys.exit(0)

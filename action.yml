@@ -1,0 +1,72 @@
+name: 'AI Actions Require Acceptance'
+description: 'FAIL if AI-generated output lacks an Acceptance Receipt'
+author: 'theonlypal'
+
+inputs:
+  receipt_path:
+    description: 'Path to the acceptance receipt'
+    required: false
+    default: 'receipt.json'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Check for AI-generated content
+      id: check_ai
+      shell: bash
+      run: |
+        if grep -rq "ai_generated.*true" . 2>/dev/null || \
+           grep -rq "@ai-generated" . 2>/dev/null; then
+          echo "ai_detected=true" >> $GITHUB_OUTPUT
+        else
+          echo "ai_detected=false" >> $GITHUB_OUTPUT
+        fi
+
+    - name: Require Acceptance Receipt
+      if: steps.check_ai.outputs.ai_detected == 'true'
+      shell: bash
+      run: |
+        if [ ! -f "${{ inputs.receipt_path }}" ]; then
+          echo "AI-generated output detected without an Acceptance Receipt."
+          echo "This change is a draft and cannot be merged."
+          exit 1
+        fi
+
+    - name: Verify Receipt
+      if: steps.check_ai.outputs.ai_detected == 'true'
+      shell: python3 {0}
+      run: |
+        import json
+        import sys
+
+        REQUIRED = {'version', 'receipt_id', 'timestamp', 'input', 'output', 'execution', 'acceptance'}
+
+        try:
+            with open('${{ inputs.receipt_path }}') as f:
+                receipt = json.load(f)
+        except Exception as e:
+            print('AI-generated output detected without an Acceptance Receipt.')
+            print('This change is a draft and cannot be merged.')
+            sys.exit(1)
+
+        missing = REQUIRED - set(receipt.keys())
+        if missing:
+            print('AI-generated output detected without an Acceptance Receipt.')
+            print('This change is a draft and cannot be merged.')
+            sys.exit(1)
+
+        if not receipt.get('execution', {}).get('executed'):
+            print('AI-generated output detected without an Acceptance Receipt.')
+            print('This change is a draft and cannot be merged.')
+            sys.exit(1)
+
+        if not receipt.get('acceptance', {}).get('accepted'):
+            print('AI-generated output detected without an Acceptance Receipt.')
+            print('This change is a draft and cannot be merged.')
+            sys.exit(1)
+
+        print(f"Acceptance Receipt verified: {receipt['receipt_id']}")
+
+branding:
+  icon: 'shield'
+  color: 'red'

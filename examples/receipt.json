@@ -1,0 +1,29 @@
+{
+  "version": "1.0",
+  "receipt_id": "arc_5caa43e6f5514315a057c67506aed079",
+  "timestamp": "2025-12-29T18:12:10.109961+00:00",
+  "input": {
+    "model_id": "claude-opus-4-5-20251101",
+    "prompt_hash": "sha256:519424b50343065aafd33c85659f72d253b1245d86cc99b7acaae4aff14b3d36"
+  },
+  "output": {
+    "output_hash": "sha256:a6334d4d1fbf569dabb8cccfc3da82d344678f2709e5af5382db35ede10e0dd5",
+    "output_type": "code"
+  },
+  "execution": {
+    "executed": true,
+    "result": "pass",
+    "duration_ms": 22,
+    "exit_code": 0
+  },
+  "acceptance": {
+    "accepted": true,
+    "acceptor_type": "system",
+    "acceptance_criteria": "all_tests_pass"
+  },
+  "attestation": {
+    "swiftapi_jti": "jti_a01543f0c9a9405f9561b5e05b955b90",
+    "swiftapi_signature": "TW6G8Nq48F9qvf2RGMtXgOCLOvibxqdpIIg6AdsG4a9qIo5PFHO3A3PRPq2fb8uJLfn+dTifo+tC/KZFTktuBQ==",
+    "receipt_hash": "sha256:0dd58d3a83b58efa8c607c7f6726ebb3d1a542fd6df671cbb5b4858c26a90dc3"
+  }
+}
